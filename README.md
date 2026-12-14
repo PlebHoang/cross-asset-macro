@@ -1,66 +1,87 @@
 # Cross-Asset Macro
 
-An interactive equity drawdown case study reading Meta's 2021–2023 collapse (`$382` → `$89`, −77%) and turnaround through nine cross-asset macro tickers, reverse DCF valuation, anchored VWAPs, volatility-adjusted position sizing, and a blind out-of-sample test on Nike (June 2024).
+Meta fell 77% between September 2021 (`$382`) and November 2022 (`$89`). Higher real yields explain roughly a third of that drop on a reverse DCF, while lower expected cash flows explain about two thirds. This interactive case study tracks that collapse and the 2023 turnaround across nine macro tickers, then tests the same checklist blind on Nike (`28 June 2024`).
 
-> **Live Dashboard:** Once GitHub Pages is enabled on `main`, view it at [`https://plebhoang.github.io/cross-asset-macro/`](https://plebhoang.github.io/cross-asset-macro/)
+**Live dashboard:** [`https://plebhoang.github.io/cross-asset-macro/`](https://plebhoang.github.io/cross-asset-macro/) *(zero build steps; everything runs from [`index.html`](index.html))*
+
+![Live wiring across nine cross-asset tickers on 27 October 2022](assets/preview-wiring.png)
+*Six dated checkpoints drive the nine-ticker wiring diagram, desk sizing rules, and charts below.*
 
 ---
 
-## The Nine-Ticker Framework
+## How the Nine Tickers Connect
 
-Every chart and date marker ties nine cross-asset signals into three channels:
+Every chart in [`index.html`](index.html) reads the same nine series across three channels: discount rate, expected cash flows, and position-sizing risk. When five or more flags stay red for ten trading days, the regime switches to risk-off and cuts maximum position size in half.
 
-| Channel | Ticker | Signal Role | Red Condition |
+![Architecture diagram of the three macro channels feeding the regime gate, reverse DCF, and position sizer](assets/diagram-transmission.png)
+*Source diagram: [`docs/diagrams/cross-asset-transmission.html`](docs/diagrams/cross-asset-transmission.html).*
+
+| Channel | Ticker | Role in the Model | Red Rule |
 |---|---|---|---|
-| **1. Price of Money** | `TNX` / `REAL` | 10Y nominal & real yield (discount rate) | Real yield > 200-day SMA |
-| | `CL=F` / `BRN` | Brent & WTI crude (inflation / Fed path) | Brent > 200-day SMA |
-| | `GC=F` | Gold (real-rate & haven cross-check) | Gold > 200-day SMA |
-| **2. Cash Flows** | `DXY` | US Dollar Index (overseas revenue drag) | DXY > 200-day SMA |
-| | `2s10s` | Treasury curve slope (recession odds) | 2s10s < 200-day SMA |
-| | `HG` | Copper & Copper/Gold (global growth) | Copper < 200-day SMA |
-| **3. Size & Appetite** | `VIX` | Implied volatility (position sizing gate) | 20-day average > 20 |
-| | `ES` (`SPY`) | S&P 500 equity beta | SPY < 200-day SMA |
-| | `BTC-USD` | Speculative risk-on barometer | BTC < 200-day SMA |
-
-**Regime rule:** Risk-off turns on when **5 or more of 9** flags stay red for 10 trading days (triggered `5 Jan 2022`, cleared `7 Feb 2023`).
+| **1. Price of money** | `TNX` / `REAL` | 10-year nominal and real yield | Real yield above 200-day average |
+| | `CL=F` / `BRN` | Brent and WTI crude oil | Brent above 200-day average |
+| | `GC=F` | Gold cross-check on real yields | Gold above 200-day average |
+| **2. Cash flows** | `DXY` | US Dollar Index (foreign revenue drag) | DXY above 200-day average |
+| | `2s10s` | Treasury curve slope | Spread below 200-day average |
+| | `HG` | Copper and Copper/Gold ratio | Copper below 200-day average |
+| **3. Size and appetite** | `VIX` | Implied equity volatility | 20-day average above `20` |
+| | `ES` (`SPY`) | S&P 500 equity beta | SPY below 200-day average |
+| | `BTC-USD` | Speculative risk barometer | BTC below 200-day average |
 
 ---
 
-## Interactive Modules (`index.html`)
+## Inside the Dashboard
 
-- **Live Wiring:** Step through 6 key dates (`Sep 2021` peak → `Feb 2023` turnaround) to see which macro channels turned against Meta and how desk sizing responded.
-- **A. Cross-Asset Dashboard & Regime Strip:** 11 synchronized SVG panels with hover crosshairs plus a full-timeline 9-ticker heatmap.
-- **B. Reverse DCF:** Interactive discount-rate slider decomposing the `$293` drop into discount-rate impact vs. cash-flow expectations.
-- **C. Price, Levels & Catalysts:** Weekly candlesticks, volume-by-price profile, anchored VWAPs (`Mar 2020` low and `Sep 2021` peak), and 1-day post-earnings moves.
-- **D. Decision & Sizing:** Probability-weighted Bear/Base/Bull payoff, volatility-adjusted position sizer, and a quarterly fundamental thesis-kill grid.
-- **Blind Test (Nike, 28 Jun 2024):** Out-of-sample interactive drill with `localStorage` persistence that locks your diagnosis, odds, sizing, and kill rule before revealing what followed.
+### Cross-Asset Dashboard and Regime Strip
+Hovering any chart locks a shared crosshair across all eleven panels and updates the live value bar. Below the panels, the regime strip lines up Meta's share price against all nine daily flags from 2021 through 2023.
 
----
+![Synchronized 11-panel cross-asset dashboard with shared date readout](assets/preview-dashboard.png)
 
-## Status
+![Nine-ticker regime strip heatmap aligned with Meta share price](assets/preview-regime.png)
+*The 5-of-9 regime gate turned red on 5 January 2022 and cleared on 7 February 2023.*
 
-| Phase | Description | Status |
-|---|---|---|
-| 1 | Meta 2021–2023 case study & Nike blind test (`index.html`) | Complete |
-| 2 | Repository scaffolding, documentation & GitHub Pages setup | In Progress |
-| 3 | Data extraction scripts & additional cross-asset case studies | Pending |
+### Price, Anchored VWAPs, and Catalysts
+Weekly candles sit beside a volume-by-price histogram, historical support levels, and VWAPs anchored at the March 2020 low and September 2021 peak, with one-day post-earnings moves plotted along the bottom axis.
+
+![Meta weekly candlesticks with volume profile, anchored VWAPs, and earnings surprises](assets/preview-price.png)
 
 ---
 
-## Quick Start
+## Separating Macro Noise from a Broken Thesis
 
-Zero build tools or dependencies required—the entire application is self-contained in [`index.html`](index.html).
+Macro headwinds cut position size, while company fundamentals decide whether the thesis still holds. The dashboard pairs an interactive Bear/Base/Bull position sizer with a quarterly kill grid covering daily users, ex-currency revenue, ad impressions, ad pricing, operating margin, free cash flow, and capital discipline.
 
-1. Read [`PRD.md`](PRD.md) for scope and methodology, and [`AGENTS.md`](AGENTS.md) for repository conventions.
-2. Open locally in your browser:
-   ```bash
-   # Option A: open directly
-   xdg-open index.html   # Linux (or `open index.html` on macOS)
+![Flowchart separating broken company fundamentals from macro regime haircuts](assets/diagram-decision.png)
+*Source diagram: [`docs/diagrams/decision-pipeline.html`](docs/diagrams/decision-pipeline.html).*
 
-   # Option B: serve over HTTP
-   python3 -m http.server 8000
-   ```
-   Then visit `http://localhost:8000`.
+![Quarterly thesis-kill grid separating multiple noise from business fundamentals](assets/preview-killgrid.png)
+
+---
+
+## Directions
+
+### Open the Dashboard Locally
+1. Clone this repository.
+2. Open the repository folder in a terminal.
+3. Run `python3 -m http.server 8000` to start a local web server.
+4. Open `http://localhost:8000` in a web browser.
+
+### Complete the Nike Blind Test
+1. Select **Blind test** in the top navigation bar of [`index.html`](index.html).
+2. Read the Q4 FY24 Nike filing summary and the 12-month macro sparklines as of `28 June 2024`.
+3. Select every ticker that works against the stock.
+4. Enter your diagnosis, Bear/Base/Bull values, scenario odds, position size, re-think price, and kill rule.
+5. Verify that the three scenario odds total `100`.
+6. Click **Lock my answer and reveal** to save your plan in `localStorage` and view the outcome through December 2025.
+7. Click **Start over** to clear `localStorage` and reset the form.
+
+### Publish on GitHub Pages
+1. Open the repository on GitHub.
+2. Open **Settings**, then select **Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**.
+4. Select branch `main` and folder `/ (root)`.
+5. Click **Save**.
+6. Wait two minutes, then open `https://plebhoang.github.io/cross-asset-macro/`.
 
 ---
 
@@ -68,20 +89,37 @@ Zero build tools or dependencies required—the entire application is self-conta
 
 ```text
 cross-asset-macro/
-├── AGENTS.md       # AI assistant context, invariants, and conventions
-├── LICENSE         # MIT License
-├── PRD.md          # Requirements, scope, phases, and open questions
-├── README.md       # Project overview and quick start
-├── index.html      # Self-contained interactive dashboard (HTML/CSS/SVG/JS)
-└── .gitignore      # Git ignore patterns
+├── AGENTS.md                           # Project rules and contributor conventions
+├── LICENSE                             # MIT License
+├── PRD.md                              # Scope, phases, and open questions
+├── README.md                           # Project overview, previews, and directions
+├── index.html                          # Self-contained interactive dashboard
+├── assets/
+│   ├── diagram-decision.png            # Decision flowchart export
+│   ├── diagram-transmission.png        # Signal-transmission diagram export
+│   ├── preview-dashboard.png           # Cross-asset small-multiples capture
+│   ├── preview-killgrid.png            # Quarterly thesis-kill grid capture
+│   ├── preview-price.png               # Weekly candles and VWAP capture
+│   ├── preview-regime.png              # Nine-ticker regime strip capture
+│   └── preview-wiring.png              # Hero and live-wiring capture
+└── docs/
+    └── diagrams/
+        ├── cross-asset-transmission.html
+        └── decision-pipeline.html
 ```
 
+## Status
+
+| Phase | Description | Status |
+|---|---|---|
+| 1 | Meta 2021–2023 case study and Nike blind test ([`index.html`](index.html)) | Complete |
+| 2 | Documentation, visual previews, diagrams, and GitHub Pages setup | In Progress |
+| 3 | Data-fetch scripts and additional drawdown studies | Pending |
+
 ---
 
-## Data Sources & Disclaimer
+## Data Sources and Disclaimer
 
-- **Market Data:** Public Yahoo Finance mirrors (Meta, Nike, DXY, VIX, BTC, SPY), US Treasury & FRED yields, EIA spot oil, Investing.com copper export, and daily gold series.
-- **Fundamentals:** SEC EDGAR 10-Q/10-K filings and Meta / Nike quarterly earnings releases (links embedded in the *Raw inputs* section of [`index.html`](index.html)).
-- **Disclaimer:** This project is an educational and analytical case study, **not investment advice**. Verify any figures against primary filings and your own terminal before making decisions.
-
----
+- **Market prices:** Public Yahoo Finance mirrors (Meta, Nike, DXY, VIX, BTC, SPY), US Treasury and FRED yields, EIA spot oil, an Investing.com copper export, and a daily gold file. `SPY` stands in for `ES` and spot oil stands in for front-month futures, so exact levels differ slightly from futures screens.
+- **Company filings:** SEC EDGAR 10-Q/10-K filings and Meta / Nike quarterly earnings releases, linked directly in the *Raw inputs* section of [`index.html`](index.html).
+- **Disclaimer:** This repository is a personal learning exercise, not investment advice. Verify figures against primary filings and your own terminal before acting on them.

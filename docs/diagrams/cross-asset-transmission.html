@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cross-Asset Signal Transmission · Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f2f4f6;
+      --color-ink:     #17212b;
+      --color-muted:   #596675;
+      --color-accent:  #c93434;
+      --font-sans:     'IBM Plex Sans', system-ui, sans-serif;
+      --font-head:     'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+      --font-mono:     'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .frame { max-width: 1120px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      font-family: var(--font-head);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+
+    svg { width: 100%; min-width: 1000px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Cross-Asset Macro</p>
+    <h1>How nine tickers drive valuation and position size</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 468" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="transmission-title transmission-desc">
+        <title id="transmission-title">How nine tickers drive valuation and position size</title>
+        <desc id="transmission-desc">Architecture diagram showing three cross-asset ticker channels feeding a 5-of-9 regime gate and reverse DCF model to set position size and price overlays.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#596675"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c93434"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#257de0"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f2f4f6"/>
+
+        <!-- Zone 1: Macro channels -->
+        <rect x="32" y="28" width="256" height="348" rx="8"
+              fill="rgba(23,33,43,0.02)" stroke="rgba(23,33,43,0.12)" stroke-width="0.8"/>
+        <rect x="104" y="32" width="112" height="12" rx="2" fill="#f2f4f6"/>
+        <text x="160" y="41" fill="#596675" font-size="7" font-family="'IBM Plex Mono', monospace"
+              text-anchor="middle" letter-spacing="0.14em">MACRO CHANNELS</text>
+
+        <!-- Zone 2: Valuation and regime engine -->
+        <rect x="376" y="28" width="248" height="348" rx="8"
+              fill="rgba(23,33,43,0.02)" stroke="rgba(23,33,43,0.12)" stroke-width="0.8"/>
+        <rect x="456" y="32" width="88" height="12" rx="2" fill="#f2f4f6"/>
+        <text x="500" y="41" fill="#596675" font-size="7" font-family="'IBM Plex Mono', monospace"
+              text-anchor="middle" letter-spacing="0.14em">MODEL ENGINE</text>
+
+        <!-- Arrows first (behind boxes) -->
+        <!-- CH1 -> Regime Gate (y=96 -> 124) -->
+        <path d="M 272,96 H 332 Q 340,96 340,104 V 116 Q 340,124 348,124 H 392"
+              fill="none" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- CH1 -> Reverse DCF (y=124 -> 264); hops over CH2->Regime at (312, 204) -->
+        <path d="M 272,124 H 304 Q 312,124 312,132 V 196 a 8,8 0 0,0 0,16 V 256 Q 312,264 320,264 H 392"
+              fill="none" stroke="#257de0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+
+        <!-- CH2 -> Regime Gate (y=204 -> 146) -->
+        <path d="M 272,204 H 332 Q 340,204 340,196 V 154 Q 340,146 348,146 H 392"
+              fill="none" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- CH2 -> Reverse DCF (y=228 -> 292) -->
+        <path d="M 272,228 H 320 Q 328,228 328,236 V 284 Q 328,292 336,292 H 392"
+              fill="none" stroke="#257de0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+
+        <!-- CH3 -> Regime Gate (y=312 -> 168) -->
+        <path d="M 272,312 H 348 Q 356,312 356,304 V 176 Q 356,168 364,168 H 392"
+              fill="none" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Regime Gate -> Position Size (focal accent) -->
+        <line x1="608" y1="136" x2="720" y2="136" stroke="#c93434" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+        <!-- Regime Gate -> Price & VWAP (dashed shading; hops over Reverse DCF->Size at (676, 268)) -->
+        <path d="M 608,160 H 652 Q 660,160 660,168 V 260 Q 660,268 668,268 a 8,8 0 0,1 16,0 H 720"
+              fill="none" stroke="#596675" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+        <!-- Reverse DCF -> Position Size (y=280 -> 160) -->
+        <path d="M 608,280 H 668 Q 676,280 676,272 V 168 Q 676,160 684,160 H 720"
+              fill="none" stroke="#257de0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+
+        <!-- Reverse DCF -> Price & VWAP -->
+        <line x1="608" y1="304" x2="720" y2="304" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels (with >= 6px gap from connector strokes) -->
+        <rect x="284" y="76" width="52" height="12" rx="2" fill="#f2f4f6"/>
+        <text x="310" y="85" fill="#596675" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">3 FLAGS</text>
+
+        <rect x="632" y="116" width="64" height="12" rx="2" fill="#f2f4f6"/>
+        <text x="664" y="125" fill="#c93434" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">HALVE IF 5+</text>
+
+        <rect x="628" y="312" width="76" height="12" rx="2" fill="#f2f4f6"/>
+        <text x="666" y="321" fill="#596675" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">FAIR VALUE</text>
+
+        <!-- Node 1: Channel 1 -->
+        <rect x="48" y="72" width="224" height="76" rx="6" fill="#f2f4f6"/>
+        <rect x="48" y="72" width="224" height="76" rx="6" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <rect x="56" y="80" width="36" height="12" rx="2" fill="transparent" stroke="rgba(23,33,43,0.35)" stroke-width="0.8"/>
+        <text x="74" y="89" fill="#596675" font-size="7" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CH 1</text>
+        <text x="160" y="112" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Price of money</text>
+        <text x="160" y="130" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">TNX/REAL · BRENT · GOLD</text>
+
+        <!-- Node 2: Channel 2 -->
+        <rect x="48" y="176" width="224" height="76" rx="6" fill="#f2f4f6"/>
+        <rect x="48" y="176" width="224" height="76" rx="6" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <rect x="56" y="184" width="36" height="12" rx="2" fill="transparent" stroke="rgba(23,33,43,0.35)" stroke-width="0.8"/>
+        <text x="74" y="193" fill="#596675" font-size="7" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CH 2</text>
+        <text x="160" y="216" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Cash flows</text>
+        <text x="160" y="234" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">DXY · 2S10S · COPPER</text>
+
+        <!-- Node 3: Channel 3 -->
+        <rect x="48" y="280" width="224" height="76" rx="6" fill="#f2f4f6"/>
+        <rect x="48" y="280" width="224" height="76" rx="6" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <rect x="56" y="288" width="36" height="12" rx="2" fill="transparent" stroke="rgba(23,33,43,0.35)" stroke-width="0.8"/>
+        <text x="74" y="297" fill="#596675" font-size="7" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CH 3</text>
+        <text x="160" y="320" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Size &amp; appetite</text>
+        <text x="160" y="338" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">VIX · ES (SPY) · BTC</text>
+
+        <!-- Node 4: Regime Gate (Focal #1) -->
+        <rect x="392" y="104" width="216" height="84" rx="6" fill="#f2f4f6"/>
+        <rect x="392" y="104" width="216" height="84" rx="6" fill="rgba(201,52,52,0.10)" stroke="#c93434" stroke-width="1.2"/>
+        <rect x="400" y="112" width="40" height="12" rx="2" fill="transparent" stroke="rgba(201,52,52,0.45)" stroke-width="0.8"/>
+        <text x="420" y="121" fill="#c93434" font-size="7" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GATE</text>
+        <text x="500" y="146" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Regime strip</text>
+        <text x="500" y="166" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">5+ of 9 red (10d) → risk-off</text>
+
+        <!-- Node 5: Reverse DCF -->
+        <rect x="392" y="244" width="216" height="84" rx="6" fill="#f2f4f6"/>
+        <rect x="392" y="244" width="216" height="84" rx="6" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <rect x="400" y="252" width="40" height="12" rx="2" fill="transparent" stroke="rgba(23,33,43,0.35)" stroke-width="0.8"/>
+        <text x="420" y="261" fill="#596675" font-size="7" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.08em">MODEL</text>
+        <text x="500" y="286" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Reverse DCF</text>
+        <text x="500" y="306" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">10Y + 6% rate vs. FCF margin</text>
+
+        <!-- Node 6: Position Size (Focal #2) -->
+        <rect x="720" y="104" width="248" height="84" rx="6" fill="#f2f4f6"/>
+        <rect x="720" y="104" width="248" height="84" rx="6" fill="rgba(201,52,52,0.10)" stroke="#c93434" stroke-width="1.2"/>
+        <rect x="728" y="112" width="44" height="12" rx="2" fill="transparent" stroke="rgba(201,52,52,0.45)" stroke-width="0.8"/>
+        <text x="750" y="121" fill="#c93434" font-size="7" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OUTPUT</text>
+        <text x="844" y="146" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Position size</text>
+        <text x="844" y="166" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">min(vol cap, bear cap) × cuts</text>
+
+        <!-- Node 7: Price & VWAP -->
+        <rect x="720" y="244" width="248" height="84" rx="6" fill="#f2f4f6"/>
+        <rect x="720" y="244" width="248" height="84" rx="6" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <rect x="728" y="252" width="44" height="12" rx="2" fill="transparent" stroke="rgba(23,33,43,0.35)" stroke-width="0.8"/>
+        <text x="750" y="261" fill="#596675" font-size="7" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHART</text>
+        <text x="844" y="286" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Price &amp; anchored VWAP</text>
+        <text x="844" y="306" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">2020 / 2021 anchors · catalysts</text>
+
+        <!-- Legend strip -->
+        <line x1="32" y1="404" x2="968" y2="404" stroke="rgba(23,33,43,0.12)" stroke-width="0.8"/>
+        <text x="32" y="424" fill="#596675" font-size="8" font-family="'IBM Plex Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="32" y="436" width="16" height="12" rx="2" fill="rgba(201,52,52,0.10)" stroke="#c93434" stroke-width="1.2"/>
+        <text x="56" y="445" fill="#17212b" font-size="9" font-family="'IBM Plex Sans', sans-serif">Focal risk gate / output</text>
+
+        <line x1="236" y1="442" x2="264" y2="442" stroke="#c93434" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="272" y="445" fill="#17212b" font-size="9" font-family="'IBM Plex Sans', sans-serif">Regime size haircut</text>
+
+        <line x1="428" y1="442" x2="456" y2="442" stroke="#257de0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="464" y="445" fill="#17212b" font-size="9" font-family="'IBM Plex Sans', sans-serif">Valuation / bear-cap input</text>
+
+        <line x1="652" y1="442" x2="680" y2="442" stroke="#596675" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="688" y="445" fill="#17212b" font-size="9" font-family="'IBM Plex Sans', sans-serif">Regime shading overlay</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

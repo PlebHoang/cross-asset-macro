@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drawdown Decision Pipeline · Flowchart</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f2f4f6;
+      --color-ink:     #17212b;
+      --color-muted:   #596675;
+      --color-accent:  #c93434;
+      --font-sans:     'IBM Plex Sans', system-ui, sans-serif;
+      --font-head:     'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+      --font-mono:     'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .frame { max-width: 1120px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      font-family: var(--font-head);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flowchart · Cross-Asset Macro</p>
+    <h1>Noise or broken? Drawdown decision flow</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="decision-title decision-desc">
+        <title id="decision-title">Noise or broken? Drawdown decision flow</title>
+        <desc id="decision-desc">Flowchart separating fundamental thesis breaks from macro regime drawdowns to select starter size, full size, or exit.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#596675"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c93434"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f2f4f6"/>
+
+        <!-- Arrows first (behind nodes) -->
+        <!-- Start -> Rebuild DCF -->
+        <line x1="340" y1="72" x2="340" y2="104" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Rebuild DCF -> Diamond 1 -->
+        <line x1="340" y1="156" x2="340" y2="188" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Diamond 1 YES -> Broken thesis (coral) -->
+        <line x1="452" y1="236" x2="608" y2="236" stroke="#c93434" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- Diamond 1 NO -> Compute base size -->
+        <line x1="340" y1="284" x2="340" y2="316" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Compute base size -> Diamond 2 -->
+        <line x1="340" y1="368" x2="340" y2="400" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Diamond 2 YES -> Starter size -->
+        <line x1="452" y1="448" x2="608" y2="448" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Diamond 2 NO -> Full size -->
+        <line x1="340" y1="496" x2="340" y2="528" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Full size -> merge dot (548, 608) -->
+        <path d="M 340,580 V 600 Q 340,608 348,608 H 544"
+              fill="none" stroke="#596675" stroke-width="1.2"/>
+        <!-- Starter size -> merge dot (548, 608) -->
+        <path d="M 740,476 V 600 Q 740,608 732,608 H 552"
+              fill="none" stroke="#596675" stroke-width="1.2"/>
+        <!-- Merge dot -> Terminal Hold -->
+        <line x1="548" y1="612" x2="548" y2="636" stroke="#596675" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels (>=6px clearance) -->
+        <rect x="512" y="216" width="32" height="12" rx="2" fill="#f2f4f6"/>
+        <text x="528" y="225" fill="#c93434" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.12em">YES</text>
+
+        <rect x="348" y="294" width="24" height="12" rx="2" fill="#f2f4f6"/>
+        <text x="360" y="303" fill="#596675" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.12em">NO</text>
+
+        <rect x="512" y="428" width="32" height="12" rx="2" fill="#f2f4f6"/>
+        <text x="528" y="437" fill="#596675" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.12em">YES</text>
+
+        <rect x="348" y="506" width="24" height="12" rx="2" fill="#f2f4f6"/>
+        <text x="360" y="515" fill="#596675" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.12em">NO</text>
+
+        <!-- Start oval -->
+        <rect x="220" y="24" width="240" height="48" rx="20" fill="rgba(23,33,43,0.03)" stroke="rgba(23,33,43,0.30)" stroke-width="1"/>
+        <text x="340" y="52" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Earnings or drawdown shock</text>
+
+        <!-- Step 1: Rebuild DCF -->
+        <rect x="212" y="104" width="256" height="52" rx="6" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <text x="340" y="128" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Rebuild Reverse DCF &amp; scenarios</text>
+        <text x="340" y="144" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">Bear · Base · Bull vs. implied growth</text>
+
+        <!-- Diamond 1: Thesis-kill grid red? -->
+        <polygon points="340,188 452,236 340,284 228,236" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <text x="340" y="232" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Thesis-kill</text>
+        <text x="340" y="248" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">grid red?</text>
+
+        <!-- Terminal 1 (Focal #1): Broken thesis -->
+        <rect x="608" y="208" width="264" height="56" rx="20" fill="rgba(201,52,52,0.10)" stroke="#c93434" stroke-width="1.2"/>
+        <text x="740" y="232" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Thesis broken · Exit or pass</text>
+        <text x="740" y="250" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">Do not average down</text>
+
+        <!-- Step 2: Compute base size -->
+        <rect x="212" y="316" width="256" height="52" rx="6" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <text x="340" y="340" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Compute base position cap</text>
+        <text x="340" y="356" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">min(risk / vol, max loss / bear drop)</text>
+
+        <!-- Diamond 2: 5+ of 9 macro red? -->
+        <polygon points="340,400 452,448 340,496 228,448" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <text x="340" y="444" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">5+ of 9 macro</text>
+        <text x="340" y="460" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">flags red?</text>
+
+        <!-- Step 3A: Starter size (Focal #2) -->
+        <rect x="608" y="420" width="264" height="56" rx="6" fill="rgba(201,52,52,0.08)" stroke="#c93434" stroke-width="1.2"/>
+        <text x="740" y="444" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Starter size (halve base)</text>
+        <text x="740" y="462" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">Halve again if red business cell</text>
+
+        <!-- Step 3B: Full size -->
+        <rect x="212" y="528" width="256" height="52" rx="6" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <text x="340" y="552" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Full volatility-adjusted size</text>
+        <text x="340" y="568" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">Macro headwind cleared</text>
+
+        <!-- Merge dot -->
+        <circle cx="548" cy="608" r="4" fill="#17212b"/>
+
+        <!-- Terminal 2: Hold & track kill rules -->
+        <rect x="408" y="636" width="280" height="52" rx="20" fill="rgba(23,33,43,0.03)" stroke="rgba(23,33,43,0.35)" stroke-width="1"/>
+        <text x="548" y="658" fill="#17212b" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Hold with written kill rules</text>
+        <text x="548" y="674" fill="#596675" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">Weekly close &gt; bear stop · quarterly audit</text>
+
+        <!-- Legend strip -->
+        <line x1="32" y1="708" x2="928" y2="708" stroke="rgba(23,33,43,0.12)" stroke-width="0.8"/>
+        <text x="32" y="726" fill="#596675" font-size="8" font-family="'IBM Plex Mono', monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="32" y="736" width="24" height="12" rx="6" fill="rgba(23,33,43,0.03)" stroke="rgba(23,33,43,0.30)" stroke-width="1"/>
+        <text x="64" y="745" fill="#17212b" font-size="9" font-family="'IBM Plex Sans', sans-serif">Start / terminal state</text>
+
+        <rect x="220" y="736" width="16" height="12" rx="3" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <text x="244" y="745" fill="#17212b" font-size="9" font-family="'IBM Plex Sans', sans-serif">Action step</text>
+
+        <polygon points="368,736 380,742 368,748 356,742" fill="#ffffff" stroke="#17212b" stroke-width="1"/>
+        <text x="388" y="745" fill="#17212b" font-size="9" font-family="'IBM Plex Sans', sans-serif">Decision gate</text>
+
+        <rect x="516" y="736" width="16" height="12" rx="3" fill="rgba(201,52,52,0.10)" stroke="#c93434" stroke-width="1.2"/>
+        <text x="540" y="745" fill="#17212b" font-size="9" font-family="'IBM Plex Sans', sans-serif">Risk stop / size haircut</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
