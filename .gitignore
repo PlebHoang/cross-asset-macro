@@ -1,0 +1,27 @@
+# OS & Finder artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary & runtime directories
+.tmp/
+STATE/
+*.log
+
+# Dependencies & build outputs (if tooling is added later)
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+
+# Local environment secrets
+.env
+.env.*
