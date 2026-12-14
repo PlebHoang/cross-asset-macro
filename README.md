@@ -74,15 +74,6 @@ Macro headwinds cut position size, while company fundamentals decide whether the
 5. Verify that the three scenario odds total `100`.
 6. Click **Lock my answer and reveal** to save your plan in `localStorage` and view the outcome through December 2025.
 7. Click **Start over** to clear `localStorage` and reset the form.
-
-### Publish on GitHub Pages
-1. Open the repository on GitHub.
-2. Open **Settings**, then select **Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**.
-4. Select branch `main` and folder `/ (root)`.
-5. Click **Save**.
-6. Wait two minutes, then open `https://plebhoang.github.io/cross-asset-macro/`.
-
 ---
 
 ## Repository Structure
