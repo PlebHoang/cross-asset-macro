@@ -85,7 +85,3 @@ cross-asset-macro/
 - **Disclaimer:** This project is an educational and analytical case study, **not investment advice**. Verify any figures against primary filings and your own terminal before making decisions.
 
 ---
-
-## Next Action
-
-Push the scaffolded repository to `https://github.com/PlebHoang/cross-asset-macro` and enable **Settings → Pages → Deploy from a branch (`main` / `/ (root)`)** to publish the live dashboard.
